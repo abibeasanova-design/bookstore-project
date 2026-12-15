@@ -1,17 +1,43 @@
 module.exports = (sequelize, Sequelize) => {
   const Book = sequelize.define("book", {
-    title: {
-      type: Sequelize.STRING
+    idBook: {
+      type: Sequelize.INTEGER,
+      primaryKey: true,
+      autoIncrement: true
+    },
+    name: {
+      type: Sequelize.STRING(50),
+      allowNull: false,
+      unique: true
+    },
+    isbn: {
+      type: Sequelize.STRING(40),
+      allowNull: false,
+      unique: true
+    },
+    idCategory: {
+      type: Sequelize.INTEGER,
+      allowNull: false
     },
     author: {
-      type: Sequelize.STRING
+      type: Sequelize.STRING(50),
+      allowNull: false
     },
-    price: {
-      type: Sequelize.DECIMAL(10, 2)
+    publisher: {
+      type: Sequelize.STRING(50),
+      allowNull: false
     },
-    inStock: {
-      type: Sequelize.BOOLEAN
+    year: {
+      type: Sequelize.INTEGER,
+      allowNull: true
+    },
+    description: {
+      type: Sequelize.STRING(256),
+      allowNull: true
     }
+  }, {
+    tableName: "books",
+    timestamps: false
   });
 
   return Book;
