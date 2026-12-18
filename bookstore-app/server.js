@@ -1,7 +1,8 @@
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
-
+const swaggerUi = require('swagger-ui-express');
+const swaggerJsDoc = require('swagger-jsdoc');
 const app = express();
 
 var corsOptions = {
@@ -26,6 +27,26 @@ app.get("/", (req, res) => {
 });
 
 const PORT = process.env.NODE_DOCKER_PORT || 8080;
+
+const swaggerOptions = {
+  swaggerDefinition: {
+    openapi: '3.0.0',
+    info: {
+      title: 'Bookstore API',
+      version: '1.0.0',
+      description: 'API documentation for Bookstore Project',
+    },
+    servers: [
+      {
+        url: `http://localhost:6868`,
+      },
+    ],
+  },
+  apis: ['./app/routes/*.routes.js'],
+};
+
+const swaggerDocs = swaggerJsDoc(swaggerOptions);
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocs));
 
 require("./app/routes/category.routes")(app);
 require("./app/routes/book.routes")(app);
