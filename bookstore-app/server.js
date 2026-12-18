@@ -26,6 +26,14 @@ app.get("/", (req, res) => {
 });
 
 const PORT = process.env.NODE_DOCKER_PORT || 8080;
+
+require("./app/routes/category.routes")(app);
+require("./app/routes/book.routes")(app);
+require("./app/routes/price-list.routes")(app);
+require("./app/routes/sale.routes")(app);
+require("./app/routes/book-in-price-list.routes")(app);
+require("./app/routes/book-in-sale.routes")(app);
+
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}.`);
 });

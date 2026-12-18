@@ -1,4 +1,5 @@
 const db = require("../models");
+const { QueryTypes } = require("sequelize");
 const Category = db.categories;
 
 exports.create = (req, res) => {
@@ -58,4 +59,44 @@ exports.deleteAll = (req, res) => {
   Category.destroy({ where: {}, truncate: false })
     .then(nums => res.send({ message: `${nums} Categories were deleted successfully!` }))
     .catch(err => res.status(500).send({ message: err.message || "Some error occurred while removing all categories." }));
+};
+
+// === RAW QUERY МЕТОДЫ (ЛР12) ===
+
+// 1. Название категории по id книги (параметризация через replacements)
+exports.getCategoryNameByBook = (req, res) => {
+  const id = req.params.id;
+  db.sequelize.query(
+    `SELECT c.name FROM categories c LEFT JOIN books b ON c.id_category = b.id_category WHERE b.id_book = :id`,
+    {
+      replacements: { id: id },
+      type: QueryTypes.SELECT
+    }
+  )
+    .then(result => {
+      res.send({ name: result[0] ? result[0].name : "NO_NAME_ERROR" });
+    })
+    .catch(err => {
+      res.status(500).send({ message: err.message || "Error getting category name." });
+    });
+};
+
+// 2. Вся категория по id книги (маппинг на модель Category)
+exports.getCategoryByBook = (req, res) => {
+  const id = req.params.id;
+  db.sequelize.query(
+    `SELECT c.* FROM categories c LEFT JOIN books b ON c.id_category = b.id_category WHERE b.id_book = :id`,
+    {
+      model: db.categories,
+      mapToModel: true,
+      replacements: { id: id },
+      type: QueryTypes.SELECT
+    }
+  )
+    .then(result => {
+      res.send(result[0] || {});
+    })
+    .catch(err => {
+      res.status(500).send({ message: err.message || "Error getting category." });
+    });
 };

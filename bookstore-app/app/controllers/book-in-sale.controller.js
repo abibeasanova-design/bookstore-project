@@ -1,4 +1,5 @@
 const db = require("../models");
+const { QueryTypes } = require("sequelize");
 const BookInSale = db.bookInSales;
 
 exports.create = (req, res) => {
@@ -59,4 +60,19 @@ exports.deleteAll = (req, res) => {
   BookInSale.destroy({ where: {}, truncate: false })
     .then(nums => res.send({ message: `${nums} BookInSales were deleted successfully!` }))
     .catch(err => res.status(500).send({ message: err.message || "Some error occurred while removing all book_in_sales." }));
+};
+
+// === RAW QUERY МЕТОД (ЛР12) ===
+
+// 8. Книги в продаже с названием книги
+exports.getBookInSalesWithBook = (req, res) => {
+  db.sequelize.query(
+    `SELECT bis.id_sale, bis.quantity, b.name AS book_name
+     FROM book_in_sales bis LEFT JOIN books b ON bis.id_book = b.id_book`,
+    { type: QueryTypes.SELECT }
+  )
+    .then(result => res.send(result))
+    .catch(err => {
+      res.status(500).send({ message: err.message || "Error getting book_in_sales." });
+    });
 };

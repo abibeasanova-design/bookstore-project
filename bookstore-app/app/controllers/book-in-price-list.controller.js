@@ -1,4 +1,5 @@
 const db = require("../models");
+const { QueryTypes } = require("sequelize");
 const BookInPriceList = db.bookInPriceLists;
 
 exports.create = (req, res) => {
@@ -59,4 +60,22 @@ exports.deleteAll = (req, res) => {
   BookInPriceList.destroy({ where: {}, truncate: false })
     .then(nums => res.send({ message: `${nums} BookInPriceLists were deleted successfully!` }))
     .catch(err => res.status(500).send({ message: err.message || "Some error occurred while removing all book_in_price_lists." }));
+};
+
+// === RAW QUERY МЕТОД (ЛР12) ===
+
+// 7. Суммарная стоимость книг в списке цен по id списка
+exports.getTotalPriceByPriceList = (req, res) => {
+  const id = req.params.id;
+  db.sequelize.query(
+    `SELECT SUM(price) AS total_price FROM book_in_price_lists WHERE id_price_list = :id`,
+    {
+      replacements: { id: id },
+      type: QueryTypes.SELECT
+    }
+  )
+    .then(result => res.send({ total_price: result[0].total_price || 0 }))
+    .catch(err => {
+      res.status(500).send({ message: err.message || "Error getting total price." });
+    });
 };

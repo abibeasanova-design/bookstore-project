@@ -1,4 +1,5 @@
 const db = require("../models");
+const { QueryTypes } = require("sequelize");
 const PriceList = db.priceLists;
 
 exports.create = (req, res) => {
@@ -55,4 +56,25 @@ exports.deleteAll = (req, res) => {
   PriceList.destroy({ where: {}, truncate: false })
     .then(nums => res.send({ message: `${nums} PriceLists were deleted successfully!` }))
     .catch(err => res.status(500).send({ message: err.message || "Some error occurred while removing all price lists." }));
+};
+
+// === RAW QUERY МЕТОД (ЛР12) ===
+
+// 5. Книги с ценой из списка цен по id списка
+exports.getBooksWithPrice = (req, res) => {
+  const id = req.params.id;
+  db.sequelize.query(
+    `SELECT b.name AS book_name, bip.price
+     FROM book_in_price_lists bip
+     LEFT JOIN books b ON bip.id_book = b.id_book
+     WHERE bip.id_price_list = :id`,
+    {
+      replacements: { id: id },
+      type: QueryTypes.SELECT
+    }
+  )
+    .then(result => res.send(result))
+    .catch(err => {
+      res.status(500).send({ message: err.message || "Error getting books with price." });
+    });
 };

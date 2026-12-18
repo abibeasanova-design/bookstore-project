@@ -1,4 +1,5 @@
 const db = require("../models");
+const { QueryTypes } = require("sequelize");
 const Sale = db.sales;
 
 exports.create = (req, res) => {
@@ -58,4 +59,35 @@ exports.deleteAll = (req, res) => {
   Sale.destroy({ where: {}, truncate: false })
     .then(nums => res.send({ message: `${nums} Sales were deleted successfully!` }))
     .catch(err => res.status(500).send({ message: err.message || "Some error occurred while removing all sales." }));
+};
+
+// === RAW QUERY МЕТОДЫ (ЛР12) ===
+
+// 4. Суммарное количество книг в продаже по id продажи
+exports.getTotalQuantityBySale = (req, res) => {
+  const id = req.params.id;
+  db.sequelize.query(
+    `SELECT SUM(quantity) AS total FROM book_in_sales WHERE id_sale = :id`,
+    {
+      replacements: { id: id },
+      type: QueryTypes.SELECT
+    }
+  )
+    .then(result => res.send({ total: result[0].total || 0 }))
+    .catch(err => {
+      res.status(500).send({ message: err.message || "Error getting total quantity." });
+    });
+};
+
+// 6. Продажи с категорией списка цен
+exports.getSalesWithPriceList = (req, res) => {
+  db.sequelize.query(
+    `SELECT s.id_sale, s.sale_date, p.category AS price_list_category
+     FROM sales s LEFT JOIN price_lists p ON s.id_price_list = p.id_price_list`,
+    { type: QueryTypes.SELECT }
+  )
+    .then(result => res.send(result))
+    .catch(err => {
+      res.status(500).send({ message: err.message || "Error getting sales." });
+    });
 };
